@@ -306,22 +306,27 @@ python scripts/inspect_datasets.py
 
 ---
 
-## Inspection Scripts
+## Preprocessing & Manifest Scripts (Phase 3)
 
 | Script | Purpose | When to Run |
 |--------|---------|-------------|
-| `scripts/inspect_datasets.py` | Directory structure, annotation analysis, label lists | After download |
-| `scripts/validate_images.py` | Per-image corruption, dimensions, duplicates | After download |
-| `scripts/create_splits.py` | Generate reproducible train/val/test splits | Phase 3 |
-| `scripts/generate_manifest.py` | Create image manifest CSVs | Phase 3 |
+| `scripts/inspect_datasets.py` | Directory structure, annotation analysis, label lists | Phase 2 / Post-download |
+| `scripts/validate_images.py` | Per-image corruption, dimensions, duplicates | Phase 2 / Quality Gate |
+| `scripts/prepare_vindr.py` | Convert DICOM/PNG to normalized letterbox PNG, transform bboxes | Phase 3 |
+| `scripts/prepare_fracatlas.py` | Convert fracture images, transform bboxes/polygons, stratified split | Phase 3 |
+| `scripts/generate_manifest.py` | Aggregate chest/fracture master manifests & split files | Phase 3 |
+| `scripts/visualize_preprocessed.py` | Generate side-by-side diagnostic verification panels | Phase 3 / Verification |
 
 ---
 
-## Inspection Run History
+## Preprocessing & Run History
 
-| Date | Dataset | Status | Total Images | Notes |
-|------|---------|--------|--------------|-------|
-| 2026-11-01 | VinDr-CXR | NOT DOWNLOADED | — | Requires PhysioNet access |
-| 2026-11-01 | FracAtlas | NOT DOWNLOADED | — | Available on Figshare |
+| Date | Phase | Dataset | Status | Total Processed | Notes |
+|------|-------|---------|--------|-----------------|-------|
+| 2026-11-01 | Phase 2 | VinDr-CXR | NOT DOWNLOADED | — | Requires PhysioNet access |
+| 2026-11-01 | Phase 2 | FracAtlas | NOT DOWNLOADED | — | Available on Figshare |
+| 2026-11-01 | Phase 3 | VinDr-CXR | PIPELINE VERIFIED | 4 synthetic phantoms | Pipeline verified, manifests in `data/manifests/` |
+| 2026-11-01 | Phase 3 | FracAtlas | PIPELINE VERIFIED | 4 synthetic phantoms | Pipeline verified, stratified splits in `data/splits/` |
+| 2026-11-01 | Phase 3 | Verification | VISUAL VALIDATION | 2 visual panels | Saved in `outputs/evidence_maps/visual_validation/` |
 
-*This table will be updated after each inspection run.*
+*This table will be updated after each processing run.*
