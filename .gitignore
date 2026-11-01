@@ -1,0 +1,96 @@
+# =============================================================================
+# Medical Vision & Diagnostics — Git Ignore Rules
+# =============================================================================
+
+# --- Environment & Secrets ---
+.env
+*.env
+.env.local
+.env.*.local
+
+# --- Virtual Environments ---
+.venv/
+venv/
+env/
+ENV/
+
+# --- Python Bytecode ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+
+# --- Python Distribution/Build ---
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+
+# --- Testing & Coverage ---
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.log
+
+# --- IDE & Editor ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# --- Jupyter Notebooks ---
+.ipynb_checkpoints/
+*.ipynb
+
+# --- Dataset Files (NEVER commit restricted medical datasets) ---
+data/raw/
+data/processed/
+data/splits/*.csv
+data/manifests/*.csv
+data/manifests/*.json
+
+# --- Model Weights ---
+models/chest_detector/*.pt
+models/chest_detector/*.pth
+models/chest_detector/*.onnx
+models/fracture_detector/*.pt
+models/fracture_detector/*.pth
+models/fracture_detector/*.onnx
+
+# --- Generated Outputs ---
+outputs/images/
+outputs/reports/
+outputs/evidence_maps/
+outputs/experiment_results/
+outputs/charts/
+
+# --- Database ---
+*.db
+*.sqlite
+*.sqlite3
+
+# --- Logs ---
+logs/
+*.log
+
+# --- OS Files ---
+.DS_Store
+Desktop.ini
+
+# --- Large Binary Files ---
+*.dicom
+*.dcm
+*.nii
+*.nii.gz
+
+# --- Temporary Files ---
+tmp/
+temp/
+scratch/

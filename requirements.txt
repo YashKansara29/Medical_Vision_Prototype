@@ -1,0 +1,50 @@
+# =============================================================================
+# Medical Vision & Diagnostics — Requirements
+# =============================================================================
+# Python >= 3.11 required (tested on 3.13.1)
+# Install with: pip install -r requirements.txt
+# =============================================================================
+
+# --- Backend Framework ---
+fastapi>=0.115.0
+uvicorn[standard]>=0.34.0
+python-multipart>=0.0.20      # Required for FastAPI file uploads
+aiofiles>=24.1.0              # Async file I/O
+
+# --- Data Validation ---
+pydantic>=2.10.0
+pydantic-settings>=2.7.0
+
+# --- Database ---
+sqlmodel>=0.0.22              # SQLite ORM (SQLAlchemy + Pydantic integration)
+sqlalchemy>=2.0.0
+
+# --- AI / Multimodal ---
+google-genai>=1.0.0           # Google Gen AI SDK (Gemini 2.5 Flash)
+
+# --- Image Processing ---
+pillow>=12.0.0                # Image loading and manipulation
+opencv-python>=4.10.0         # Computer vision utilities
+numpy>=2.0.0                  # Numerical operations
+
+# --- DICOM Support (optional, for medical imaging files) ---
+pydicom>=3.0.0                # DICOM file reading
+
+# --- Data Analysis & Evaluation ---
+pandas>=3.0.0
+scikit-learn>=1.6.0           # Metrics: precision, recall, F1, IoU
+matplotlib>=3.11.0            # Charts and visualizations
+
+# --- Frontend ---
+streamlit>=1.58.0
+
+# --- Configuration ---
+python-dotenv>=1.0.0
+
+# --- Testing ---
+pytest>=8.0.0
+pytest-asyncio>=0.25.0        # For testing async FastAPI endpoints
+httpx>=0.28.0                 # Required by FastAPI TestClient
+
+# --- Utilities ---
+rich>=15.0.0                  # Pretty terminal output for scripts
