@@ -258,25 +258,35 @@ class GeminiClient:
             response_mime_type="application/json",
         )
 
-        try:
-            response = self._client.models.generate_content(
-                model=self.model_name,
-                contents=[image_part, prompt_text],
-                config=config,
-            )
-        except Exception as e:
-            duration = time.perf_counter() - start_time
-            err_str = str(e).lower()
-            logger.error(f"Gemini API call failed after {duration:.2f}s: {e}")
+        max_retries = 2
+        for attempt in range(max_retries + 1):
+            try:
+                response = self._client.models.generate_content(
+                    model=self.model_name,
+                    contents=[image_part, prompt_text],
+                    config=config,
+                )
+                break
+            except Exception as e:
+                err_str = str(e).lower()
+                is_transient = "503" in err_str or "unavailable" in err_str or "high demand" in err_str or "429" in err_str
+                if is_transient and attempt < max_retries:
+                    wait_s = 2.5 * (attempt + 1)
+                    logger.warning(f"Gemini API transient error ({e}). Retrying in {wait_s:.1f}s (attempt {attempt + 1}/{max_retries})...")
+                    time.sleep(wait_s)
+                    continue
 
-            if "429" in err_str or "quota" in err_str or "rate limit" in err_str:
-                raise GeminiRateLimitError(f"Gemini API rate limit or quota exceeded: {e}") from e
-            elif "401" in err_str or "403" in err_str or "api_key" in err_str or "permission" in err_str:
-                raise GeminiAuthError(f"Gemini authentication failed. Verify your GEMINI_API_KEY: {e}") from e
-            elif "timeout" in err_str or "connection" in err_str or "unavailable" in err_str:
-                raise GeminiNetworkError(f"Network transport error calling Gemini API: {e}") from e
-            else:
-                raise GeminiClientError(f"Gemini API request failed: {e}") from e
+                duration = time.perf_counter() - start_time
+                logger.error(f"Gemini API call failed after {duration:.2f}s: {e}")
+
+                if "429" in err_str or "quota" in err_str or "rate limit" in err_str:
+                    raise GeminiRateLimitError(f"Gemini API rate limit or quota exceeded: {e}") from e
+                elif "401" in err_str or "403" in err_str or "api_key" in err_str or "permission" in err_str:
+                    raise GeminiAuthError(f"Gemini authentication failed. Verify your GEMINI_API_KEY: {e}") from e
+                elif "timeout" in err_str or "connection" in err_str or "unavailable" in err_str or "503" in err_str:
+                    raise GeminiNetworkError(f"Network transport error calling Gemini API: {e}") from e
+                else:
+                    raise GeminiClientError(f"Gemini API request failed: {e}") from e
 
         duration = time.perf_counter() - start_time
         raw_text = getattr(response, "text", "") or ""

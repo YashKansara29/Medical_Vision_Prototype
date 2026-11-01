@@ -114,6 +114,16 @@ class ProcessedImage:
         """Returns (width, height) of processed image canvas."""
         return (self.transformation.target_width, self.transformation.target_height)
 
+    @property
+    def width(self) -> int:
+        """Returns width of processed image canvas in pixels."""
+        return self.transformation.target_width
+
+    @property
+    def height(self) -> int:
+        """Returns height of processed image canvas in pixels."""
+        return self.transformation.target_height
+
 
 class ImageProcessor:
     """

@@ -41,6 +41,18 @@ class AnalyzeRequest(BaseModel):
         default="Condition_A_Baseline",
         description="Ablation condition label: baseline, with_history, with_evidence_verification",
     )
+    execute: bool = Field(
+        default=False,
+        description="Set True to execute full Phase 7 analysis and persist findings; False for Phase 5 validation check",
+    )
+    clinical_history: Optional[str] = Field(
+        default=None,
+        description="Optional clinical history context to guide analysis",
+    )
+    history_source: str = Field(
+        default="none",
+        description="Provenance of clinical history: real, simulated, or none",
+    )
 
 
 class LocalizationResponse(BaseModel):
@@ -73,6 +85,9 @@ class AnalyzeResponse(BaseModel):
         default="Multimodal analysis workflow is scheduled for Phase 6 (Gemini Integration) and Phase 7 (Core Workflow).",
     )
     localizations: list[LocalizationResponse] = Field(default_factory=list)
+    report_id: Optional[str] = None
+    report_text: Optional[str] = None
+    consistency_score: Optional[float] = None
 
 
 class VerifyRequest(BaseModel):
@@ -111,3 +126,29 @@ class VerifyResponse(BaseModel):
     message: str = Field(
         default="Verification workflow is scheduled for Phase 8 (Evidence and Localization Verification).",
     )
+
+
+class WorkflowRunRequest(BaseModel):
+    """Payload to trigger the full 5-stage medical vision workflow."""
+    case_id: str = Field(..., description="Target Case ID")
+    image_id: Optional[str] = Field(default=None, description="Optional Image ID; uses case primary image if omitted")
+    clinical_history: Optional[str] = Field(default=None, description="Optional patient clinical history note")
+    history_source: str = Field(default="none", description="Origin of history: real, simulated, or none")
+    condition: str = Field(default="Condition_D_ProposedWorkflow", description="Ablation experimental condition")
+
+
+class WorkflowRunResponse(BaseModel):
+    """Complete 5-stage workflow output package."""
+    case_id: str
+    analysis_id: str
+    report_id: str
+    domain: str
+    condition: str
+    status: str = "completed"
+    execution_time_seconds: float
+    timestamp: str
+    stage1_observations: dict[str, Any]
+    stage2_localizations: dict[str, Any]
+    stage3_context: dict[str, Any]
+    stage4_verifications: dict[str, Any]
+    stage5_report: dict[str, Any]
