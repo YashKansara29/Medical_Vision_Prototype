@@ -55,17 +55,34 @@ copy .env.example .env
 python scripts/verify_environment.py
 ```
 
-### 5. Initialize Database
+### 5. Start Backend API
 ```powershell
-python -m backend.database.connection --init
+python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```
+- **Interactive Swagger UI**: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+- **ReDoc Documentation**: [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
+- **OpenAPI Schema**: [http://127.0.0.1:8000/openapi.json](http://127.0.0.1:8000/openapi.json)
+
+### 6. API Endpoints Overview
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/health` | Service health, database connectivity, and Gemini config status |
+| `POST` | `/cases` | Initialize research case with optional clinical history |
+| `GET` | `/cases` | List research cases with domain and status filtering |
+| `GET` | `/cases/{id}` | Retrieve case details, images, and clinical context |
+| `POST` | `/upload` | Secure image upload (PNG, JPEG, DICOM) with metadata extraction |
+| `POST` | `/analyze` | Multimodal analysis trigger (Phase 5 structured status) |
+| `POST` | `/verify` | Claim-level visual evidence verification |
+| `POST` | `/report` | Structured findings and impression report generation |
+| `POST` | `/experiments/run` | Register research experiment ablation run |
+| `GET` | `/experiments/{id}` | Fetch experiment configuration and quantitative metrics |
+
+### 7. Run Unit & Integration Tests
+```powershell
+pytest tests/ -v
 ```
 
-### 6. Start Backend API
-```powershell
-uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-### 7. Start Frontend
+### 8. Start Frontend (Phase 11)
 ```powershell
 streamlit run frontend/app.py
 ```
@@ -130,10 +147,11 @@ medical-vision-diagnostics/
 ---
 
 ## Documentation
-
-- [Architecture](docs/architecture.md)
-- [Dataset Description](docs/dataset_description.md)
-- [Methodology](docs/methodology.md)
+- [Architecture & Design](docs/architecture.md)
+- [FastAPI API Documentation](docs/api_documentation.md)
+- [Database Design & ER Diagram](docs/database_design.md)
+- [Image Preprocessing & DICOM Pipeline](docs/preprocessing_pipeline.md)
+- [Dataset Description & Inspection](docs/dataset_description.md)
 - [Experiment Protocol](docs/experiment_protocol.md)
 
 ---
