@@ -9,14 +9,21 @@ Purpose:
       - GET  /reports/{analysis_id} : Fetches an existing diagnostic report
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Configure application logging
 import logging
+# Build REST API routes, responses, and dependencies
 from fastapi import APIRouter, Depends, HTTPException, status
+# Define SQLite ORM models and database queries
 from sqlmodel import Session
 
+# Import database models, CRUD helpers, and session setup
 from backend.database import crud
+# Import database models, CRUD helpers, and session setup
 from backend.database.connection import get_session
+# Import Pydantic request and response schemas
 from backend.schemas.report_schema import ReportRequest, ReportResponse
 
 logger = logging.getLogger(__name__)

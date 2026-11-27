@@ -17,27 +17,34 @@ Expected output on success:
     Phase 1 COMPLETE - Environment is ready for Phase 2.
 """
 
+# Access Python runtime path and interpreter settings
 import sys
+# Import importlib
 import importlib
+# Manipulate filesystem paths cleanly
 from pathlib import Path
 
 
 # ── Simple terminal output helpers (ASCII-safe for Windows cp1252) ────────────
 def header(text: str) -> None:
+    """Header."""
     print(f"\n{'=' * 60}")
     print(f"  {text}")
     print(f"{'=' * 60}")
 
 
 def ok(msg: str) -> None:
+    """Ok."""
     print(f"  [OK]    {msg}")
 
 
 def fail(msg: str) -> None:
+    """Fail."""
     print(f"  [FAIL]  {msg}")
 
 
 def warn(msg: str) -> None:
+    """Warn."""
     print(f"  [WARN]  {msg}")
 
 

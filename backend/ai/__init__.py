@@ -4,6 +4,7 @@ backend/ai package
 Multimodal Google Gemini integration, structured prompt templates, and Pydantic response parsers.
 """
 
+# Import Gemini AI client, prompts, and response parsers
 from backend.ai.gemini_client import (
     GeminiAuthError,
     GeminiClient,
@@ -15,7 +16,9 @@ from backend.ai.gemini_client import (
     GeminiResponseError,
     gemini_client,
 )
+# Import Gemini AI client, prompts, and response parsers
 from backend.ai.prompts import PROMPT_VERSION, get_prompt
+# Import Gemini AI client, prompts, and response parsers
 from backend.ai.response_parser import (
     ConfidenceLevel,
     FindingModel,

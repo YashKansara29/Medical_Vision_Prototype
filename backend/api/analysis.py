@@ -11,18 +11,28 @@ Purpose:
       - GET  /workflow/{id} : Retrieve full 5-stage pipeline outputs for a case
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Serialize and parse JSON payloads
 import json
+# Configure application logging
 import logging
+# Provide static type hint annotations
 from typing import Any
 
+# Build REST API routes, responses, and dependencies
 from fastapi import APIRouter, Depends, HTTPException, status
+# Define SQLite ORM models and database queries
 from sqlmodel import Session
 
+# Import database models, CRUD helpers, and session setup
 from backend.database import crud
+# Import database models, CRUD helpers, and session setup
 from backend.database.connection import get_session
+# Import database models, CRUD helpers, and session setup
 from backend.database.models import EvidenceStatus, LocalizationStatus
+# Import Pydantic request and response schemas
 from backend.schemas.analysis_schema import (
     AnalyzeRequest,
     AnalyzeResponse,
@@ -32,6 +42,7 @@ from backend.schemas.analysis_schema import (
     WorkflowRunRequest,
     WorkflowRunResponse,
 )
+# Import backend storage and workflow orchestration services
 from backend.services.workflow_service import workflow_service
 
 logger = logging.getLogger(__name__)

@@ -24,26 +24,40 @@ Key Architecture & Compliance:
        Logs model_version, prompt_version, execution duration, and timestamp.
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Handle in-memory byte and text streams
 import io
+# Configure application logging
 import logging
+# Measure execution duration and timing
 import time
+# Import symbols from dataclasses
 from dataclasses import dataclass
+# Handle UTC timestamps and date formatting
 from datetime import datetime, timezone
+# Manipulate filesystem paths cleanly
 from pathlib import Path
+# Provide static type hint annotations
 from typing import Any, Optional, Union
 
+# Perform numerical array and matrix operations
 import numpy as np
+# Load, inspect, and convert standard image formats
 from PIL import Image as PILImage
 
+# Import Gemini AI client, prompts, and response parsers
 from backend.ai.prompts import PROMPT_VERSION, get_prompt
+# Import Gemini AI client, prompts, and response parsers
 from backend.ai.response_parser import (
     ResponseParseError,
     StructuredXRayReport,
     parse_gemini_json_response,
 )
+# Import centralized application settings
 from backend.config import settings
+# Import core analysis, localization, and verification logic
 from backend.core.image_processor import ImageProcessor
 
 logger = logging.getLogger(__name__)
@@ -113,6 +127,7 @@ class GeminiClient:
         model_name: str | None = None,
         temperature: float | None = None,
     ):
+        """Initialize the instance."""
         self.api_key = api_key if api_key is not None else settings.gemini_api_key
         self.model_name = model_name or settings.gemini_model
         self.temperature = temperature if temperature is not None else settings.gemini_temperature

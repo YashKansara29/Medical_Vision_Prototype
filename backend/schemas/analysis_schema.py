@@ -8,12 +8,16 @@ Purpose:
     spatial localizations, and claim-level evidence verifications.
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Provide static type hint annotations
 from typing import Any, Optional
 
+# Validate structured data models and schemas
 from pydantic import BaseModel, Field
 
+# Import database models, CRUD helpers, and session setup
 from backend.database.models import (
     EvidenceStatus,
     Laterality,

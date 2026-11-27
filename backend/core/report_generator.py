@@ -26,16 +26,25 @@ Scientific & Reporting Guarantees:
        factors, the report explicitly states uncertainty rather than guessing.
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Configure application logging
 import logging
+# Handle UTC timestamps and date formatting
 from datetime import datetime, timezone
+# Provide static type hint annotations
 from typing import Any, List, Optional
+# Validate structured data models and schemas
 from pydantic import BaseModel, Field
 
+# Import core analysis, localization, and verification logic
 from backend.core.context import Stage3ContextResult
+# Import core analysis, localization, and verification logic
 from backend.core.localization import Stage2LocalizationResult
+# Import core analysis, localization, and verification logic
 from backend.core.observation import Stage1ObservationResult
+# Import core analysis, localization, and verification logic
 from backend.core.verification import Stage4VerificationResult, VerificationStatus
 
 logger = logging.getLogger(__name__)

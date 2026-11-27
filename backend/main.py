@@ -12,20 +12,32 @@ Execution:
     python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Configure application logging
 import logging
+# Provide context manager utilities
 from contextlib import asynccontextmanager
+# Provide static type hint annotations
 from typing import AsyncGenerator
 
+# Run the ASGI web server for FastAPI
 import uvicorn
+# Build REST API routes, responses, and dependencies
 from fastapi import FastAPI, HTTPException, Request, status
+# Build REST API routes, responses, and dependencies
 from fastapi.exceptions import RequestValidationError
+# Build REST API routes, responses, and dependencies
 from fastapi.middleware.cors import CORSMiddleware
+# Build REST API routes, responses, and dependencies
 from fastapi.responses import JSONResponse
 
+# Import FastAPI endpoint routers
 from backend.api.routes import api_router
+# Import centralized application settings
 from backend.config import settings
+# Import database models, CRUD helpers, and session setup
 from backend.database.connection import init_db
 
 # Configure root logging

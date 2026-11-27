@@ -13,8 +13,11 @@ Checks:
    - Invalid API key error handling
 """
 
+# Access Python runtime path and interpreter settings
 import sys
+# Measure execution duration and timing
 import time
+# Manipulate filesystem paths cleanly
 from pathlib import Path
 
 # Add project root to sys.path
@@ -22,7 +25,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+# Import centralized application settings
 from backend.config import settings
+# Import Gemini AI client, prompts, and response parsers
 from backend.ai.gemini_client import (
     GeminiClient,
     GeminiAuthError,
@@ -31,6 +36,7 @@ from backend.ai.gemini_client import (
 
 
 def mask_key(key: str) -> str:
+    """Mask key."""
     if not key or key == "your_gemini_api_key_here":
         return "<UNSET>"
     if len(key) <= 8:
@@ -39,6 +45,7 @@ def mask_key(key: str) -> str:
 
 
 def main() -> int:
+    """Main."""
     print("=" * 70)
     print("PHASE 7 — GEMINI API CONFIGURATION & CONNECTIVITY VERIFICATION")
     print("=" * 70)

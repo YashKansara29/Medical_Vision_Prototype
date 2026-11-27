@@ -9,17 +9,26 @@ Purpose:
     extracts technical metadata, and registers the image in the database.
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Configure application logging
 import logging
+# Provide static type hint annotations
 from typing import Annotated
 
+# Build REST API routes, responses, and dependencies
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+# Define SQLite ORM models and database queries
 from sqlmodel import Session
 
+# Import database models, CRUD helpers, and session setup
 from backend.database import crud
+# Import database models, CRUD helpers, and session setup
 from backend.database.connection import get_session
+# Import Pydantic request and response schemas
 from backend.schemas.case_schema import ImageResponse
+# Import backend storage and workflow orchestration services
 from backend.services.storage_service import StorageError, storage_service
 
 logger = logging.getLogger(__name__)

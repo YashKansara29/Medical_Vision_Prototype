@@ -15,15 +15,24 @@ Research integrity note:
   - If a file is unreadable, it is counted as "corrupted", not skipped silently.
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Import csv
 import csv
+# Compute cryptographic hashes for file integrity
 import hashlib
+# Serialize and parse JSON payloads
 import json
+# Interact with operating system paths and environment
 import os
+# Import struct
 import struct
+# Import zlib
 import zlib
+# Manipulate filesystem paths cleanly
 from pathlib import Path
+# Provide static type hint annotations
 from typing import Any
 
 # ── Optional heavy imports — gracefully degrade if missing ───────────────────

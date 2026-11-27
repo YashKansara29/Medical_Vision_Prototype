@@ -25,18 +25,28 @@ Security Protections:
        benchmark caches (`data/processed/`).
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Configure application logging
 import logging
+# Perform regular expression pattern matching
 import re
+# Generate unique case and record identifiers
 import uuid
+# Import symbols from dataclasses
 from dataclasses import dataclass
+# Manipulate filesystem paths cleanly
 from pathlib import Path
+# Provide static type hint annotations
 from typing import Any
 
+# Build REST API routes, responses, and dependencies
 from fastapi import UploadFile
 
+# Import centralized application settings
 from backend.config import settings
+# Import core analysis, localization, and verification logic
 from backend.core.image_processor import ImageProcessor
 
 logger = logging.getLogger(__name__)
@@ -83,6 +93,7 @@ class StorageService:
 
     def __init__(self, upload_dir: Path | None = None):
         # Default upload directory: outputs/images/uploads
+        """Initialize the instance."""
         self.upload_dir = Path(upload_dir or (settings.image_storage_path / "uploads")).resolve()
         self.upload_dir.mkdir(parents=True, exist_ok=True)
         self.processor = ImageProcessor()

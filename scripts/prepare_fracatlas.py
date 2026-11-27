@@ -13,12 +13,18 @@ Usage:
     python scripts/prepare_fracatlas.py [--target-size 1024] [--sample N]
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Import argparse
 import argparse
+# Serialize and parse JSON payloads
 import json
+# Configure application logging
 import logging
+# Access Python runtime path and interpreter settings
 import sys
+# Manipulate filesystem paths cleanly
 from pathlib import Path
 
 # Add project root to path
@@ -26,12 +32,18 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+# Process and annotate radiographic images with OpenCV
 import cv2
+# Perform numerical array and matrix operations
 import numpy as np
 
+# Import centralized application settings
 from backend.config import settings
+# Import core analysis, localization, and verification logic
 from backend.core.annotation_processor import AnnotationProcessor, BoundingBox, SegmentationPolygon
+# Import core analysis, localization, and verification logic
 from backend.core.dataset_splitter import DatasetSplitter
+# Import core analysis, localization, and verification logic
 from backend.core.image_processor import ImageProcessor, ProcessedImage
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -353,6 +365,7 @@ def prepare_fracatlas(
 
 
 def main() -> None:
+    """Main."""
     parser = argparse.ArgumentParser(description="Prepare FracAtlas dataset.")
     parser.add_argument("--raw-dir", type=str, default="data/raw/fracatlas", help="Raw dataset root")
     parser.add_argument("--output-dir", type=str, default="data/processed/fracture", help="Output directory")

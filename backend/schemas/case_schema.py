@@ -8,13 +8,18 @@ Purpose:
     patient histories, and uploaded X-ray metadata.
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Handle UTC timestamps and date formatting
 from datetime import datetime
+# Provide static type hint annotations
 from typing import Any, Optional
 
+# Validate structured data models and schemas
 from pydantic import BaseModel, Field
 
+# Import database models, CRUD helpers, and session setup
 from backend.database.models import CaseStatus, DomainType, HistorySourceType
 
 

@@ -20,26 +20,44 @@ Database Integration:
       - Updates Case status to COMPLETED (or ERROR on failure).
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Serialize and parse JSON payloads
 import json
+# Configure application logging
 import logging
+# Import symbols from dataclasses
 from dataclasses import dataclass
+# Handle UTC timestamps and date formatting
 from datetime import datetime, timezone
+# Manipulate filesystem paths cleanly
 from pathlib import Path
+# Provide static type hint annotations
 from typing import Any, Optional, Union
 
+# Define SQLite ORM models and database queries
 from sqlmodel import Session
 
+# Import Gemini AI client, prompts, and response parsers
 from backend.ai.gemini_client import GeminiClient, gemini_client
+# Import centralized application settings
 from backend.config import settings
+# Import core analysis, localization, and verification logic
 from backend.core.context import ClinicalContextIntegrator, Stage3ContextResult
+# Import core analysis, localization, and verification logic
 from backend.core.image_processor import ImageProcessor
+# Import core analysis, localization, and verification logic
 from backend.core.localization import AnatomicalLocalizer, Stage2LocalizationResult
+# Import core analysis, localization, and verification logic
 from backend.core.observation import ObservationExtractor, Stage1ObservationResult
+# Import core analysis, localization, and verification logic
 from backend.core.report_generator import ReportGenerator, Stage5ReportResult
+# Import core analysis, localization, and verification logic
 from backend.core.verification import ConsistencyVerifier, Stage4VerificationResult
+# Import database models, CRUD helpers, and session setup
 from backend.database import crud
+# Import database models, CRUD helpers, and session setup
 from backend.database.models import (
     Case,
     CaseStatus,
@@ -80,6 +98,7 @@ class WorkflowService:
         client: Optional[GeminiClient] = None,
         processor: Optional[ImageProcessor] = None,
     ):
+        """Initialize the instance."""
         self.client = client or gemini_client
         self.processor = processor or ImageProcessor()
         self.observation_extractor = ObservationExtractor(client=self.client)

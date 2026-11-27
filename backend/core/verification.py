@@ -30,16 +30,25 @@ Verification Statuses:
     - REQUIRES_REVIEW: Contradictory statements detected or gross clinical discrepancy.
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Configure application logging
 import logging
+# Define enumeration types
 from enum import Enum
+# Provide static type hint annotations
 from typing import Any, List, Optional
+# Validate structured data models and schemas
 from pydantic import BaseModel, Field
 
+# Import core analysis, localization, and verification logic
 from backend.core.context import Stage3ContextResult
+# Import core analysis, localization, and verification logic
 from backend.core.localization import LocalizedFinding, Stage2LocalizationResult
+# Import core analysis, localization, and verification logic
 from backend.core.observation import Stage1ObservationResult
+# Import database models, CRUD helpers, and session setup
 from backend.database.models import EvidenceStatus, Laterality, LocalizationStatus
 
 logger = logging.getLogger(__name__)

@@ -27,15 +27,23 @@ Key Design Decisions & Scientific Principles:
        with zero distortion.
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Configure application logging
 import logging
+# Import symbols from dataclasses
 from dataclasses import dataclass
+# Manipulate filesystem paths cleanly
 from pathlib import Path
+# Provide static type hint annotations
 from typing import Any
 
+# Process and annotate radiographic images with OpenCV
 import cv2
+# Perform numerical array and matrix operations
 import numpy as np
+# Load, inspect, and convert standard image formats
 from PIL import Image
 
 try:

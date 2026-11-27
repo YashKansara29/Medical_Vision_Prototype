@@ -18,15 +18,22 @@ Key Technical Considerations:
        tables without deleting or modifying pre-existing data.
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Configure application logging
 import logging
+# Provide static type hint annotations
 from typing import Any, Generator
 
+# Configure database engine and SQL operations
 from sqlalchemy import event
+# Configure database engine and SQL operations
 from sqlalchemy.engine import Engine
+# Define SQLite ORM models and database queries
 from sqlmodel import Session, SQLModel, create_engine
 
+# Import centralized application settings
 from backend.config import settings
 
 logger = logging.getLogger(__name__)

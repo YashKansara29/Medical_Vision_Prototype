@@ -1,34 +1,69 @@
 """
 backend/api/routes.py
 =====================
-Phase 5 — Primary API Router.
+Phase 5, 8 & 11 — Primary API Router.
 
 Purpose:
-    Aggregates all sub-routers (upload, analysis, reports, experiments)
-    and implements core health check and case management endpoints:
+    Aggregates all sub-routers (upload, analysis, reports, experiments, evidence)
+    and implements core health check, case management, image serving, and dashboard endpoints:
     - GET  /health
+    - GET  /dashboard/summary
     - POST /cases
     - GET  /cases
     - GET  /cases/{id}
+    - GET  /cases/{id}/full
+    - GET  /images/{id}/file
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Serialize and parse JSON payloads
+import json
+# Configure application logging
 import logging
-from typing import Optional
+# Manipulate filesystem paths cleanly
+from pathlib import Path
+# Provide static type hint annotations
+from typing import Any, Dict, List, Optional
 
+# Build REST API routes, responses, and dependencies
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+# Build REST API routes, responses, and dependencies
+from fastapi.responses import FileResponse
+# Configure database engine and SQL operations
 from sqlalchemy import text
-from sqlmodel import Session
+# Define SQLite ORM models and database queries
+from sqlmodel import Session, func, select
 
+# Import FastAPI endpoint routers
 from backend.api.analysis import router as analysis_router
+# Import FastAPI endpoint routers
+from backend.api.evidence import router as evidence_router
+# Import FastAPI endpoint routers
 from backend.api.experiments import router as experiments_router
+# Import FastAPI endpoint routers
 from backend.api.reports import router as reports_router
+# Import FastAPI endpoint routers
 from backend.api.upload import router as upload_router
+# Import centralized application settings
 from backend.config import settings
+# Import database models, CRUD helpers, and session setup
 from backend.database import crud
+# Import database models, CRUD helpers, and session setup
 from backend.database.connection import get_session
-from backend.database.models import CaseStatus, DomainType
+# Import database models, CRUD helpers, and session setup
+from backend.database.models import (
+    Analysis,
+    Case,
+    CaseStatus,
+    DomainType,
+    Experiment,
+    Image,
+    Report,
+    Verification,
+)
+# Import Pydantic request and response schemas
 from backend.schemas.case_schema import (
     CaseCreateRequest,
     CaseDetailResponse,
@@ -36,6 +71,13 @@ from backend.schemas.case_schema import (
     ClinicalHistoryResponse,
     ImageResponse,
 )
+# Import Pydantic request and response schemas
+from backend.schemas.evidence_schema import (
+    DashboardSummaryResponse,
+    RecentActivityItem,
+)
+# Import backend storage and workflow orchestration services
+from backend.services.workflow_service import workflow_service
 
 logger = logging.getLogger(__name__)
 
@@ -69,6 +111,84 @@ async def health_check(session: Session = Depends(get_session)) -> dict:
         "gemini_configured": settings.gemini_configured,
         "prompt_version": settings.prompt_version,
     }
+
+
+# ── Dashboard Statistics ──────────────────────────────────────────────────────
+
+@api_router.get(
+    "/dashboard/summary",
+    response_model=DashboardSummaryResponse,
+    status_code=status.HTTP_200_OK,
+    tags=["Dashboard"],
+    summary="Retrieve live database summary metrics for the research dashboard",
+    description="Returns total cases, domain breakdowns, analysis counts, experiment runs, and recent activity.",
+)
+async def get_dashboard_summary(session: Session = Depends(get_session)) -> DashboardSummaryResponse:
+    """
+    Aggregates live database metrics across cases, images, analyses, and experiments.
+    """
+    total_cases = session.exec(select(func.count(Case.case_id))).one()
+    chest_cases = session.exec(select(func.count(Case.case_id)).where(Case.domain == DomainType.CHEST)).one()
+    fracture_cases = session.exec(select(func.count(Case.case_id)).where(Case.domain == DomainType.FRACTURE)).one()
+    total_analyses = session.exec(select(func.count(Analysis.analysis_id))).one()
+    experiment_count = session.exec(select(func.count(Experiment.experiment_id))).one()
+
+    # Condition distribution
+    analyses = session.exec(select(Analysis)).all()
+    condition_counts: Dict[str, int] = {}
+    for a in analyses:
+        c = a.experiment_condition or "Unknown"
+        condition_counts[c] = condition_counts.get(c, 0) + 1
+
+    # Recent activity items
+    recent_cases = session.exec(
+        select(Case).order_by(Case.created_at.desc()).limit(15)
+    ).all()
+
+    recent_items: List[RecentActivityItem] = []
+    for c in recent_cases:
+        imgs = crud.list_images_by_case(session, c.case_id)
+        case_analyses = crud.list_analyses_by_case(session, c.case_id)
+        latest_analysis = case_analyses[0] if case_analyses else None
+
+        score: Optional[float] = None
+        cond: Optional[str] = None
+        findings_count = 0
+
+        if latest_analysis:
+            cond = latest_analysis.experiment_condition
+            locs = crud.list_localizations_by_analysis(session, latest_analysis.analysis_id)
+            findings_count = len(locs)
+            try:
+                if latest_analysis.raw_response:
+                    data = json.loads(latest_analysis.raw_response)
+                    score = data.get("stage4_verifications", {}).get("overall_consistency_score")
+            except Exception:
+                pass
+
+        recent_items.append(
+            RecentActivityItem(
+                case_id=c.case_id,
+                domain=c.domain.value,
+                status=c.status.value,
+                created_at=c.created_at.isoformat(),
+                has_image=len(imgs) > 0,
+                has_analysis=latest_analysis is not None,
+                condition=cond,
+                consistency_score=score,
+                findings_count=findings_count,
+            )
+        )
+
+    return DashboardSummaryResponse(
+        total_cases=total_cases,
+        chest_cases=chest_cases,
+        fracture_cases=fracture_cases,
+        total_analyses=total_analyses,
+        experiment_count=experiment_count,
+        condition_counts=condition_counts,
+        recent_activity=recent_items,
+    )
 
 
 # ── Case Management ───────────────────────────────────────────────────────────
@@ -142,7 +262,7 @@ async def get_case_by_id(
     session: Session = Depends(get_session),
 ) -> CaseDetailResponse:
     """
-    Retrieves full details for a single case.
+    Retrieves details for a single case.
     """
     case = crud.get_case(session, case_id)
     if not case:
@@ -181,9 +301,151 @@ async def get_case_by_id(
     )
 
 
+@api_router.get(
+    "/cases/{case_id}/full",
+    status_code=status.HTTP_200_OK,
+    tags=["Cases"],
+    summary="Get comprehensive case record for Case History view",
+    description="Returns complete case information including sanitized image streams, clinical histories, analyses, localizations, and reports without exposing internal filesystem paths.",
+)
+async def get_case_full(
+    case_id: str,
+    session: Session = Depends(get_session),
+) -> Dict[str, Any]:
+    """
+    Comprehensive view of a case for the frontend Case History tab.
+    Ensures absolute filesystem paths are replaced with safe relative URLs.
+    """
+    case = crud.get_case(session, case_id)
+    if not case:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Case with ID '{case_id}' not found.",
+        )
+
+    images = crud.list_images_by_case(session, case_id)
+    history = crud.get_clinical_history_by_case(session, case_id)
+    analyses = crud.list_analyses_by_case(session, case_id)
+
+    safe_images = [
+        {
+            "image_id": img.image_id,
+            "image_format": img.image_format,
+            "width": img.width,
+            "height": img.height,
+            "file_url": f"/images/{img.image_id}/file",
+            "metadata": {
+                k: v for k, v in img.metadata_dict.items()
+                if k not in ("file_path", "absolute_path", "source_file")
+            },
+        }
+        for img in images
+    ]
+
+    safe_analyses: List[Dict[str, Any]] = []
+    for a in analyses:
+        locs = crud.list_localizations_by_analysis(session, a.analysis_id)
+        verifs = crud.list_verifications_by_analysis(session, a.analysis_id)
+        rep = crud.get_report_by_analysis(session, a.analysis_id)
+
+        raw_data = {}
+        try:
+            if a.raw_response:
+                raw_data = json.loads(a.raw_response)
+        except Exception:
+            pass
+
+        safe_analyses.append({
+            "analysis_id": a.analysis_id,
+            "model_version": a.model_version,
+            "prompt_version": a.prompt_version,
+            "condition": a.experiment_condition,
+            "created_at": a.created_at.isoformat(),
+            "localizations": [
+                {
+                    "anatomy": l.anatomy,
+                    "laterality": l.laterality.value,
+                    "coordinates": l.coordinates_list,
+                    "source_type": l.source_type.value,
+                }
+                for l in locs
+            ],
+            "verifications": [
+                {
+                    "claim": v.claim,
+                    "evidence_status": v.evidence_status.value,
+                    "localization_status": v.localization_status.value,
+                    "verification_method": v.verification_method,
+                }
+                for v in verifs
+            ],
+            "report": {
+                "report_id": rep.report_id if rep else None,
+                "report_text": rep.report_text if rep else "",
+                "uncertainty_notes": rep.uncertainty_notes if rep else "",
+            } if rep else None,
+            "stages_detail": raw_data,
+        })
+
+    return {
+        "case_id": case.case_id,
+        "domain": case.domain.value,
+        "status": case.status.value,
+        "created_at": case.created_at.isoformat(),
+        "clinical_history": {
+            "history_text": history.history_text,
+            "source_type": history.source_type.value,
+        } if history else None,
+        "images": safe_images,
+        "analyses": safe_analyses,
+        "total_analyses": len(safe_analyses),
+    }
+
+
+# ── Safe Image File Serving ───────────────────────────────────────────────────
+
+@api_router.get(
+    "/images/{image_id}/file",
+    status_code=status.HTTP_200_OK,
+    tags=["Images"],
+    summary="Safely stream an image file",
+    description="Streams an image file by image_id, validating database registration and file existence.",
+)
+async def get_image_file(
+    image_id: str,
+    session: Session = Depends(get_session),
+) -> FileResponse:
+    """
+    Safely serves an image binary file without exposing internal paths.
+    """
+    img = crud.get_image(session, image_id)
+    if not img:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Image '{image_id}' not found.",
+        )
+
+    try:
+        resolved = workflow_service.resolve_image_path(img.file_path)
+    except FileNotFoundError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Image file associated with ID '{image_id}' is missing from storage.",
+        )
+
+    media_type = "image/png"
+    if resolved.suffix.lower() in (".jpg", ".jpeg"):
+        media_type = "image/jpeg"
+    elif resolved.suffix.lower() in (".tif", ".tiff"):
+        media_type = "image/tiff"
+
+    return FileResponse(path=str(resolved), media_type=media_type)
+
+
 # ── Include Sub-Routers ───────────────────────────────────────────────────────
 
 api_router.include_router(upload_router)
 api_router.include_router(analysis_router)
 api_router.include_router(reports_router)
 api_router.include_router(experiments_router)
+api_router.include_router(evidence_router)

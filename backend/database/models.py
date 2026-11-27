@@ -24,12 +24,18 @@ Scientific & Design Principles:
 """
 
 
+# Serialize and parse JSON payloads
 import json
+# Generate unique case and record identifiers
 import uuid
+# Handle UTC timestamps and date formatting
 from datetime import datetime, timezone
+# Define enumeration types
 from enum import Enum
+# Provide static type hint annotations
 from typing import Any, Optional
 
+# Define SQLite ORM models and database queries
 from sqlmodel import Field, Relationship, SQLModel
 
 

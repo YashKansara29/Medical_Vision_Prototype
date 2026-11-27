@@ -4,7 +4,9 @@ backend/database package
 Provides SQLModel entities, database connection management, and CRUD helpers.
 """
 
+# Import database models, CRUD helpers, and session setup
 from backend.database.connection import engine, get_engine, get_session, init_db
+# Import database models, CRUD helpers, and session setup
 from backend.database.models import (
     Analysis,
     Case,

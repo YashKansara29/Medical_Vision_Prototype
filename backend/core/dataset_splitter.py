@@ -23,15 +23,23 @@ Scientific Protocols & Leakage Prevention:
        and reported in academic evaluations.
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Configure application logging
 import logging
+# Import symbols from dataclasses
 from dataclasses import dataclass
+# Manipulate filesystem paths cleanly
 from pathlib import Path
+# Provide static type hint annotations
 from typing import Any
 
+# Perform numerical array and matrix operations
 import numpy as np
+# Build tabular data frames for metrics and manifests
 import pandas as pd
+# Import symbols from sklearn.model_selection
 from sklearn.model_selection import train_test_split
 
 logger = logging.getLogger(__name__)
@@ -59,6 +67,7 @@ class DatasetSplitter:
     """
 
     def __init__(self, random_seed: int = DEFAULT_RANDOM_SEED):
+        """Initialize the instance."""
         self.random_seed = random_seed
 
     def split_vindr(

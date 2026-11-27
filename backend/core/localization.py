@@ -22,15 +22,28 @@ Scientific Integrity Principles:
          Clavicle, etc.) and bone segments (diaphysis, metaphysis, epiphysis, cortex).
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Configure application logging
 import logging
+# Perform regular expression pattern matching
 import re
+# Provide static type hint annotations
 from typing import Any, List, Optional, Tuple
+# Validate structured data models and schemas
 from pydantic import BaseModel, Field
 
+# Import Gemini AI client, prompts, and response parsers
 from backend.ai.response_parser import FindingModel, LateralityEnum
+# Import core analysis, localization, and verification logic
+from backend.core.evidence_localization import (
+    LocalizationEvidenceStatus,
+    ymin_xmin_ymax_xmax_to_xyxy,
+)
+# Import core analysis, localization, and verification logic
 from backend.core.observation import FindingObservation, Stage1ObservationResult
+# Import database models, CRUD helpers, and session setup
 from backend.database.models import Laterality, LocalizationSourceType
 
 logger = logging.getLogger(__name__)
@@ -67,6 +80,10 @@ class LocalizedFinding(BaseModel):
     is_approximate: bool = Field(
         default=True,
         description="True for all AI-generated bounding boxes to prevent treating them as verified ground truth",
+    )
+    evidence_status: LocalizationEvidenceStatus = Field(
+        default=LocalizationEvidenceStatus.MODEL_LOCALIZATION_AVAILABLE,
+        description="Structured Phase 8 evidence status for localization corroboration",
     )
     visual_description: str = ""
 

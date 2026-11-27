@@ -15,10 +15,14 @@ Ablation Conditions:
       (Observation -> Localization -> Context Integration -> Verification -> Report).
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Configure application logging
 import logging
+# Import symbols from dataclasses
 from dataclasses import dataclass
+# Provide static type hint annotations
 from typing import Optional
 
 logger = logging.getLogger(__name__)

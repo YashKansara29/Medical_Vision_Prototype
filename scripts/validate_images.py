@@ -36,21 +36,31 @@ Research integrity:
     No synthetic statistics are added.
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Import argparse
 import argparse
+# Import csv
 import csv
+# Serialize and parse JSON payloads
 import json
+# Access Python runtime path and interpreter settings
 import sys
+# Import symbols from collections
 from collections import Counter
+# Handle UTC timestamps and date formatting
 from datetime import datetime, timezone
+# Manipulate filesystem paths cleanly
 from pathlib import Path
+# Provide static type hint annotations
 from typing import Any
 
 # ── Resolve project root ──────────────────────────────────────────────────────
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+# Import dataset preparation and validation utilities
 from scripts._dataset_utils import (
     collect_image_paths,
     dataset_present,
@@ -74,24 +84,29 @@ MAX_IMAGES_DEFAULT = None         # None = no limit
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 def section(title: str) -> None:
+    """Section."""
     print(f"\n{'='*64}")
     print(f"  {title}")
     print(f"{'='*64}")
 
 
 def info(msg: str) -> None:
+    """Info."""
     print(f"  {msg}")
 
 
 def warn(msg: str) -> None:
+    """Warn."""
     print(f"  [WARN]  {msg}")
 
 
 def ok(msg: str) -> None:
+    """Ok."""
     print(f"  [OK]    {msg}")
 
 
 def absent(msg: str) -> None:
+    """Absent."""
     print(f"  [ABSENT] {msg}")
 
 
@@ -338,6 +353,7 @@ def save_summary_json(summaries: list[dict], json_path: Path) -> None:
 # ═════════════════════════════════════════════════════════════════════════════
 
 def build_parser() -> argparse.ArgumentParser:
+    """Build parser."""
     parser = argparse.ArgumentParser(
         description="Phase 2 — Validate images in downloaded datasets.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -370,6 +386,7 @@ Examples:
 
 
 def main() -> None:
+    """Main."""
     parser = build_parser()
     args = parser.parse_args()
 

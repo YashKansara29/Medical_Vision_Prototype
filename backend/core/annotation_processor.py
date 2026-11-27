@@ -20,18 +20,28 @@ Coordinate Convention:
       desynchronize visual evidence from reference labels.
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Import csv
 import csv
+# Serialize and parse JSON payloads
 import json
+# Configure application logging
 import logging
+# Import symbols from dataclasses
 from dataclasses import asdict, dataclass
+# Manipulate filesystem paths cleanly
 from pathlib import Path
+# Provide static type hint annotations
 from typing import Any
 
+# Process and annotate radiographic images with OpenCV
 import cv2
+# Perform numerical array and matrix operations
 import numpy as np
 
+# Import core analysis, localization, and verification logic
 from backend.core.image_processor import TransformationMeta
 
 logger = logging.getLogger(__name__)
@@ -63,18 +73,22 @@ class BoundingBox:
 
     @property
     def width(self) -> float:
+        """Width."""
         return max(0.0, self.xmax - self.xmin)
 
     @property
     def height(self) -> float:
+        """Height."""
         return max(0.0, self.ymax - self.ymin)
 
     @property
     def area(self) -> float:
+        """Area."""
         return self.width * self.height
 
     @property
     def center(self) -> tuple[float, float]:
+        """Center."""
         return ((self.xmin + self.xmax) / 2.0, (self.ymin + self.ymax) / 2.0)
 
     @property
@@ -102,6 +116,7 @@ class BoundingBox:
         ]
 
     def to_dict(self) -> dict[str, Any]:
+        """To dict."""
         return asdict(self)
 
 

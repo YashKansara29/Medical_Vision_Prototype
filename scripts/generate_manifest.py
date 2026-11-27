@@ -1,27 +1,18 @@
-"""
-scripts/generate_manifest.py
-============================
-Phase 3 — Manifest and Dataset Split Aggregator.
 
-Purpose:
-    Scans processed chest and fracture imagery, compiles unified manifests,
-    validates schema compliance, and writes standardized CSVs to:
-    - data/manifests/manifest_chest.csv
-    - data/manifests/manifest_fracture.csv
-    - data/manifests/manifest_combined.csv
-    - data/splits/[domain]_[split].csv
-
-Usage:
-    python scripts/generate_manifest.py [--auto-sample]
-"""
-
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Import argparse
 import argparse
+# Import csv
 import csv
+# Serialize and parse JSON payloads
 import json
+# Configure application logging
 import logging
+# Access Python runtime path and interpreter settings
 import sys
+# Manipulate filesystem paths cleanly
 from pathlib import Path
 
 # Add project root to path
@@ -29,9 +20,12 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+# Build tabular data frames for metrics and manifests
 import pandas as pd
 
+# Import dataset preparation and validation utilities
 from scripts.prepare_fracatlas import prepare_fracatlas
+# Import dataset preparation and validation utilities
 from scripts.prepare_vindr import prepare_vindr
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -161,6 +155,7 @@ def generate_manifests(
 
 
 def main() -> None:
+    """Main."""
     parser = argparse.ArgumentParser(description="Generate dataset manifests and split files.")
     parser.add_argument("--auto-sample", action="store_true", help="Generate synthetic samples if directories are empty")
     parser.add_argument("--sample-count", type=int, default=6, help="Number of sample phantoms to generate per domain")

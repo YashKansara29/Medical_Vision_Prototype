@@ -22,18 +22,28 @@ Principles:
        - Fracture X-rays: Specific bone cortices, joint alignment, soft tissues.
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Configure application logging
 import logging
+# Import symbols from dataclasses
 from dataclasses import dataclass, field
+# Manipulate filesystem paths cleanly
 from pathlib import Path
+# Provide static type hint annotations
 from typing import Any, List, Optional, Union
 
+# Perform numerical array and matrix operations
 import numpy as np
+# Load, inspect, and convert standard image formats
 from PIL import Image as PILImage
+# Validate structured data models and schemas
 from pydantic import BaseModel, Field
 
+# Import Gemini AI client, prompts, and response parsers
 from backend.ai.gemini_client import GeminiClient, gemini_client
+# Import Gemini AI client, prompts, and response parsers
 from backend.ai.response_parser import StructuredXRayReport
 
 logger = logging.getLogger(__name__)
@@ -51,6 +61,10 @@ class FindingObservation(BaseModel):
     confidence: str = Field(default="medium", description="Confidence level: high, medium, low")
     anatomical_region: str = Field(default="", description="Specific anatomical location")
     laterality: str = Field(default="none", description="left, right, bilateral, midline, none, unknown")
+    bounding_box: Optional[List[float]] = Field(
+        default=None,
+        description="Optional [ymin, xmin, ymax, xmax] normalized [0, 1000] bounding coordinates from VLM",
+    )
 
 
 class Stage1ObservationResult(BaseModel):
@@ -74,6 +88,7 @@ class ObservationExtractor:
     """
 
     def __init__(self, client: Optional[GeminiClient] = None):
+        """Initialize the instance."""
         self.client = client or gemini_client
 
     def extract(

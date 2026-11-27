@@ -13,8 +13,11 @@ Research Note:
   to ensure reproducibility of AI-generated outputs.
 """
 
+# Manipulate filesystem paths cleanly
 from pathlib import Path
+# Load typed configuration from environment variables
 from pydantic_settings import BaseSettings, SettingsConfigDict
+# Validate structured data models and schemas
 from pydantic import Field
 
 
@@ -116,6 +119,7 @@ class Settings(BaseSettings):
 
     @property
     def is_development(self) -> bool:
+        """Is development."""
         return self.app_env.lower() == "development"
 
     @property

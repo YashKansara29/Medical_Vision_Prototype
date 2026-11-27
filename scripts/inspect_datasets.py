@@ -32,19 +32,27 @@ Research integrity:
     documentation-only references, never presented as measured results.
 """
 
+# Enable postponed evaluation of type annotations
 from __future__ import annotations
 
+# Serialize and parse JSON payloads
 import json
+# Interact with operating system paths and environment
 import os
+# Access Python runtime path and interpreter settings
 import sys
+# Import symbols from collections
 from collections import Counter, defaultdict
+# Handle UTC timestamps and date formatting
 from datetime import datetime, timezone
+# Manipulate filesystem paths cleanly
 from pathlib import Path
 
 # ── Resolve project root and add to path ─────────────────────────────────────
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+# Import dataset preparation and validation utilities
 from scripts._dataset_utils import (
     ALL_IMAGE_EXTENSIONS,
     collect_csv_paths,
@@ -87,24 +95,29 @@ FRACATLAS_REGIONS = ["Hand", "Leg", "Hip", "Shoulder"]
 
 # ── Printer helpers (ASCII-safe) ──────────────────────────────────────────────
 def section(title: str) -> None:
+    """Section."""
     print(f"\n{'='*64}")
     print(f"  {title}")
     print(f"{'='*64}")
 
 
 def info(msg: str) -> None:
+    """Info."""
     print(f"  {msg}")
 
 
 def warn(msg: str) -> None:
+    """Warn."""
     print(f"  [WARN]  {msg}")
 
 
 def ok(msg: str) -> None:
+    """Ok."""
     print(f"  [OK]    {msg}")
 
 
 def absent(msg: str) -> None:
+    """Absent."""
     print(f"  [ABSENT] {msg}")
 
 
@@ -248,6 +261,7 @@ def _count_csv_labels(csv_path: Path, label_col: str, dist: dict) -> None:
 
 
 def _print_vindr_access_instructions() -> None:
+    """Print vindr access instructions."""
     info("")
     info("  HOW TO OBTAIN VinDr-CXR:")
     info("  1. Go to: https://physionet.org/content/vindr-cxr/1.0.0/")
@@ -438,6 +452,7 @@ def inspect_fracatlas(root: Path) -> dict:
 
 
 def _print_fracatlas_access_instructions() -> None:
+    """Print fracatlas access instructions."""
     info("")
     info("  HOW TO OBTAIN FracAtlas:")
     info("  1. Go to: https://figshare.com/articles/dataset/The_dataset/22363012")
@@ -530,6 +545,7 @@ def write_reports(vindr_result: dict, frac_result: dict, output_dir: Path) -> No
 # ═════════════════════════════════════════════════════════════════════════════
 
 def main() -> None:
+    """Main."""
     print("=" * 64)
     print("  PHASE 2 -- DATASET INSPECTION")
     print(f"  Started: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
