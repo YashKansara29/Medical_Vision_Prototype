@@ -1,6 +1,6 @@
 #  Medical Vision & Diagnostics
 
-> **Research Prototype — NOT for Clinical Use**
+> **Research Prototype-> NOT for Clinical Use**
 > This system is an academic research tool and must NOT be used for real clinical diagnosis.
 
 ---
